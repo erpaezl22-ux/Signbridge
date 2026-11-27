@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge</title>
+<style>
+/* Paleta Grafito. Claro por defecto; oscuro según el sistema o con el botón de tema. */
+:root{--bg:#fafafa;--surface:#ffffff;--text:#171717;--muted:#5f5f5f;--line:#e8e8e8;--accent:#171717;--on:#ffffff;--soft:#efefef;--warn-bg:#fbf1d9;--warn-ink:#6b4200;--track:#e6e6e6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f10;--surface:#18181a;--text:#f2f2f2;--muted:#a1a1a6;--line:#2a2a2d;--accent:#f2f2f2;--on:#0f0f10;--soft:#26262a;--warn-bg:#2e240e;--warn-ink:#f3d08a;--track:#2a2a2d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0f10;--surface:#18181a;--text:#f2f2f2;--muted:#a1a1a6;--line:#2a2a2d;--accent:#f2f2f2;--on:#0f0f10;--soft:#26262a;--warn-bg:#2e240e;--warn-ink:#f3d08a;--track:#2a2a2d;color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.l{font-size:13px;font-weight:500;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);font-family:inherit;font-weight:500;font-size:14px;line-height:1;text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--soft)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+.btn.line{border-color:var(--line)}
+.btn.main{background:var(--accent);color:var(--on);min-height:46px}
+.btn.main:hover{background:var(--accent);filter:brightness(1.15)}
+.k{font-size:12px;color:var(--muted);margin-left:auto;padding-left:8px}
+.btn.main .k{color:inherit;opacity:.75}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.warn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--warn-bg);color:var(--warn-ink);font-size:13px;font-weight:500}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:20px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-right:auto}
+.brand b{font-weight:600;font-size:18px;letter-spacing:-.01em}
+.hdr-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+main{flex:1;display:flex;flex-wrap:wrap;gap:24px;padding:clamp(16px,3vw,32px);align-items:flex-start}
+.col{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
+aside{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:24px}
+
+.lectura{display:flex;flex-direction:column;overflow:hidden}
+.lectura-in{display:flex;flex-wrap:wrap;gap:32px 48px;padding:clamp(20px,3vw,36px)}
+.lcol{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.wcol{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.row-b{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.letra-box{min-height:clamp(120px,14vw,180px);display:flex;align-items:center}
+.letra{font-weight:500;font-size:clamp(120px,15vw,196px);line-height:1;letter-spacing:-.04em}
+.letra.dim{color:var(--muted);opacity:.55}
+.q{font-weight:500;font-size:32px;line-height:1;color:var(--muted);margin:12px 0 0 6px;align-self:flex-start}
+.meter{position:relative;height:4px;border-radius:2px;background:var(--track)}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--accent);transition:width .25s}
+.meter .fill.duda{background:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px)}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--text)}
+.msg{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.45;min-height:40px}
+.msg b{font-weight:600}.msg .m{color:var(--muted)}
+.palabra{display:flex;align-items:flex-end;min-height:clamp(96px,10vw,128px);border-bottom:1px solid var(--line);padding-bottom:14px;overflow:hidden}
+.palabra .w{font-weight:500;line-height:1;letter-spacing:.01em;word-break:break-all}
+.caret{width:3px;border-radius:2px;background:var(--accent);margin-left:6px;flex:none}
+.sugs{min-height:30px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sugs span.s{padding:4px 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:500;letter-spacing:.03em}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{flex:1 1 0;min-width:max-content}.acts .btn.main{flex:1 1 100%}
+.ult{display:flex;flex-wrap:wrap;gap:6px 18px}
+.ult span{display:inline-flex;align-items:baseline;gap:5px}.ult b{font-size:17px;font-weight:600}.ult i{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.band{padding:12px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;font-size:14px;line-height:1.45}
+.band.pausa{background:var(--soft);align-items:center}
+.band.luz{background:var(--warn-bg);color:var(--warn-ink)}
+.off{padding:clamp(24px,5vw,56px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:380px;justify-content:center}
+.off h2{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0}
+.off p{font-size:16px;line-height:1.55;max-width:50ch;margin:0;color:var(--muted);text-wrap:pretty}
+
+.abc{padding:clamp(16px,2.5vw,24px);display:flex;flex-direction:column;gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.c{width:40px;height:40px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px}
+.c.on{background:var(--accent);color:var(--on);font-weight:600}
+.c.duda{background:transparent;border:1.5px dashed var(--muted)}
+.c.mov{background:transparent;border:1px dotted var(--muted);color:var(--muted)}
+
+.dict{display:flex;flex-direction:column;overflow:hidden}
+.dict-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 24px 0}
+.dict p{margin:0;padding:12px 24px 18px;font-size:18px;line-height:1.5;font-weight:500;text-wrap:pretty}
+.dict ol{list-style:none;margin:0;padding:0 24px;max-height:220px;overflow:auto;border-top:1px solid var(--line)}
+.dict li{display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dict li .t{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;width:64px;flex:none}
+.dict li .p{font-size:15px;font-weight:500;letter-spacing:.02em}
+.dict .vacio{padding:20px 24px 28px;display:flex;flex-direction:column;gap:6px}
+.dict .vacio b{font-size:17px;font-weight:600}.dict .vacio span{font-size:14px;line-height:1.5;color:var(--muted)}
+.dict-f{display:flex;flex-wrap:wrap;gap:4px 8px;padding:12px 16px}
+
+.cam{padding:18px 24px 24px;display:flex;flex-direction:column;gap:14px}
+.vid{position:relative;width:100%;max-width:340px;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.vid img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.vid img.px{image-rendering:pixelated}
+.cam-acts{display:flex;flex-wrap:wrap;gap:8px}
+.vid .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font-size:13px;color:var(--muted)}
+.vid.off img{opacity:.45}
+.badge{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:600}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.badge.live i{background:#d62828;animation:pulso 1.2s infinite}
+@keyframes pulso{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.badge.live i{animation:none}}
+.cam .tx{font-size:13px;line-height:1.5;color:var(--muted)}
+
+.diag{border-top:1px solid var(--line)}
+.diag-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px clamp(16px,3vw,32px)}
+.diag-b{display:flex;flex-wrap:wrap;gap:24px 40px;padding:8px clamp(16px,3vw,32px) 28px}
+.diag-b>div{flex:1 1 180px;display:flex;flex-direction:column;gap:6px}
+.diag-b .wide{flex:2 1 320px}
+.nums{display:flex;gap:24px;flex-wrap:wrap}.nums div{display:flex;flex-direction:column}
+.nums b{font-weight:500;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.nums small{font-size:12px;color:var(--muted)}
+.hw{display:flex;align-items:center;gap:8px;font-size:13px}.hw b{font-weight:600;width:14px}.hw em{font-style:normal;margin-left:auto;color:var(--muted)}
+.cons{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);display:flex;flex-direction:column}
+.cons span{white-space:pre-wrap;word-break:break-word}
+.sm{font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><b>SignBridge</b><span class="l">Alfabeto manual LSC a texto</span></div>
+  <div class="hdr-r">
+    <span id="luz"></span>
+    <span id="conn"></span>
+    <a class="btn line" href="/captura" id="bCaptura"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg>Capturar dataset</a>
+    <button class="btn line" id="bPausa" type="button"></button>
+    <button class="btn line" id="bTema" type="button" style="width:40px;padding:0;justify-content:center"></button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card lectura" aria-label="Lectura en vivo">
+      <div class="off" id="off" hidden>
+        <svg viewBox="0 0 24 24" width="40" height="40" style="color:var(--muted)"><path d="m19 5 3-3M2 22l3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></svg>
+        <h2>Sin placa conectada</h2>
+        <p>No llegan datos de la ESP32-S3 por <span id="offPuerto"></span> desde hace más de 5 s. Revisa el cable USB, cierra otros programas que usen el puerto y vuelve a intentarlo.</p>
+        <div class="acts" style="margin-top:8px"><button class="btn main" type="button" id="bReintentar" style="flex:0 0 auto">Reintentar conexión</button></div>
+      </div>
+
+      <div class="band pausa" id="bandPausa" role="status" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="14" y="4" width="4" height="16"/><rect x="6" y="4" width="4" height="16"/></svg>
+        <b style="font-weight:600">En pausa</b><span style="color:var(--muted)">Las letras no se agregan. Pulsa P para reanudar.</span>
+      </div>
+
+      <div class="lectura-in" id="lec">
+        <div class="lcol">
+          <div class="row-b"><span class="l">Letra leída</span><span class="l" id="ms" style="font-variant-numeric:tabular-nums"></span></div>
+          <div class="letra-box" id="letraBox" aria-live="polite"></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="meter" id="meter" role="meter" aria-label="Confianza" aria-valuemin="0" aria-valuemax="100">
+              <div class="fill" id="fill"></div><div class="tick" id="tick"></div>
+            </div>
+            <div class="row-b"><span class="l" id="confL"></span><span id="confPct" style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums"></span></div>
+          </div>
+          <div class="msg" id="msg"></div>
+        </div>
+
+        <div class="wcol">
+          <div class="row-b"><span class="l">Palabra en construcción</span><span class="l" id="wLen" style="font-variant-numeric:tabular-nums"></span></div>
+          <div class="palabra" id="palabra" aria-live="polite"></div>
+          <div class="sugs" id="sugs"></div>
+          <div class="acts">
+            <button class="btn main" type="button" id="bEnter"><svg viewBox="0 0 24 24" width="17" height="17"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>Registrar palabra<span class="k">Enter</span></button>
+            <button class="btn line" type="button" id="bBorrar">Borrar letra<span class="k">⌫</span></button>
+            <button class="btn line" type="button" id="bLimpiar">Borrar palabra<span class="k">Esc</span></button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
+            <span class="l">Últimas letras aceptadas</span>
+            <div class="ult" id="ult"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="band luz" id="bandLuz" role="status" hidden>
+        <svg viewBox="0 0 24 24" width="17" height="17" style="margin-top:1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+        <span id="luzTxt"></span>
+      </div>
+    </section>
+
+    <section class="card abc" aria-label="Abecedario">
+      <div class="row-b" style="flex-wrap:wrap;gap:6px 20px">
+        <span class="l">Abecedario · 21 de 27 letras</span>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>Leída</span>
+          <span><i style="border:1.5px dashed var(--muted)"></i>Dudosa</span>
+          <span><i style="border:1px dotted var(--muted)"></i>Con movimiento, próximamente</span>
+        </div>
+      </div>
+      <div class="grid" id="abc"></div>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card dict" aria-label="Dictado">
+      <div class="dict-h"><span class="l">Dictado</span><span class="l" id="dTotal"></span></div>
+      <div id="dLleno">
+        <p id="dTexto"></p>
+        <ol id="dLista"></ol>
+      </div>
+      <div class="vacio" id="dVacio"><b>Dictado vacío</b><span>Arma una palabra y pulsa Enter para registrarla aquí con su hora.</span></div>
+      <div class="dict-f">
+        <a class="btn line" href="/api/dictado.txt" download="dictado.txt"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><path d="M12 15V3"/></svg>Descargar .txt</a>
+        <a class="btn" href="/api/dictado.txt" target="_blank" rel="noopener">Ver texto</a>
+        <button class="btn" type="button" id="bNuevo" style="margin-left:auto">Nuevo dictado</button>
+      </div>
+    </section>
+
+    <section class="card cam" aria-label="Cámara en vivo">
+      <div class="row-b"><span class="l">Cámara en vivo</span><span class="l" id="camFps" style="font-variant-numeric:tabular-nums"></span></div>
+      <div class="vid" id="vidBox">
+        <img id="vid" alt="Video en vivo de la cámara: el cuadrado central que analiza la red" hidden>
+        <div class="ph" id="vidPh"></div>
+        <span class="badge" id="vidBadge"><i></i><span id="vidBadgeTxt"></span></span>
+      </div>
+      <span class="tx" id="camTxt"></span>
+      <div class="cam-acts">
+      <button class="btn line" type="button" id="bImagen"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="bImgTxt">Detener video</span><span class="k">C</span></button>
+      <button class="btn line" type="button" id="bGirar" title="Girar la imagen 90° (se guarda en la placa)"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Girar 90°<span class="k">G</span></button>
+      <button class="btn line" type="button" id="bEspejo" title="Espejo izquierda/derecha (se guarda en la placa)"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v18"/><path d="M8 7 4 12l4 5V7Z"/><path d="m16 7 4 5-4 5V7Z"/></svg>Espejo<span class="k">E</span></button>
+      <button class="btn" type="button" id="bOrient" title="Volver a la orientacion de config.h (giro 90°, sin espejo)">Restablecer</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<section class="diag" aria-label="Diagnóstico">
+  <div class="diag-h">
+    <button class="btn" type="button" id="bDiag" aria-expanded="false" style="padding-inline:8px;margin-left:-8px">Diagnóstico<svg id="chev" viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="l" id="diagRes" style="font-variant-numeric:tabular-nums"></span>
+  </div>
+  <div class="diag-b" id="diagB" hidden>
+    <div><span class="l">Rendimiento</span><div class="nums"><div><b id="dFps"></b><small>cuadros/s</small></div><div><b id="dMs"></b><small>ms inferencia</small></div><div><b id="dD"></b><small>contraste de imagen</small></div></div><span class="l" id="dTot"></span></div>
+    <div><span class="l">Modelo</span><b id="dModelo" style="font-size:15px;font-weight:600"></b><span class="sm" id="dClases"></span><span class="sm" id="dAuto"></span><span class="l" id="dArena" style="font-weight:400"></span></div>
+    <div id="dPlacaBox" hidden><span class="l">La placa, con su propio modelo (OLED)</span><b id="dPlacaL" style="font-size:22px;font-weight:500;line-height:1.2"></b><span class="sm" id="dPlacaP"></span><span class="l" id="dPlacaM" style="font-weight:400"></span></div>
+    <div><span class="l">Hardware</span><div id="dHw" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div><span class="l">Energía · INA219</span><div id="dIna"></div></div>
+    <div class="wide"><span class="l">Consola de la placa</span><div class="cons" id="dCons"></div></div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN
+   MODO 'demo' = simula la placa (sirve para probar la interfaz).
+   MODO 'api'  = lee el estado real de tu servidor Flask.
+   ============================================================ */
+const MODO = new URLSearchParams(location.search).has('demo') ? 'demo' : 'api';   // /?demo = solo para ver el diseño, sin placa
+const API = {
+  estado: '/api/estado',                                   // devuelve el objeto de estado (ver DEMO_BASE)
+  cmd: (a) => fetch(a === 'nuevo' ? '/api/nuevo' : '/api/cmd/' + a, { method: 'POST' }),   // enter | borrar | limpiar | pausa | nuevo
+  intervaloMs: 350
+};
+const UMBRAL = 0.6;                                        // la API solo envía "ok"; el umbral es solo visual
+
+/* ---------- utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmmss = () => new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const fmt = (n, d) => n == null ? '—' : Number(n).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const ICON_SOL = '<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const ICON_POCA = '<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="4"/><path d="M12 4h.01M20 12h.01M12 20h.01M4 12h.01M17.66 6.34h.01M17.66 17.66h.01M6.34 17.66h.01M6.34 6.34h.01"/></svg>';
+const ICON_ALERTA = '<svg viewBox="0 0 24 24" width="18" height="18" style="margin-top:1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" width="18" height="18" style="margin-top:1px;stroke-width:2.25"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_MANO = '<svg viewBox="0 0 24 24" width="48" height="48" style="stroke-width:1.25"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16"><rect x="14" y="4" width="4" height="16"/><rect x="6" y="4" width="4" height="16"/></svg>';
+const ICON_LUNA = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+/* ---------- estado de la interfaz ---------- */
+let estado = null;            // último estado recibido
+let horas = [];               // hora de cada palabra, anotada por el navegador
+let imagen = '';               // (solo demo) data URL del cuadro simulado
+let vivoDemo = true;
+let ultN = -1, ultT = 0, fpsVideo = 0;   // seguimiento del video en vivo
+let videoAbierto = false;
+let diagAbierto = false;
+let ultimoTotal = 0;
+
+/* ---------- tema ---------- */
+function temaActual() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function pintarTema() {
+  const oscuro = temaActual() === 'dark';
+  $('bTema').innerHTML = oscuro ? ICON_SOL.replace(/15/g, '17') : ICON_LUNA;
+  $('bTema').setAttribute('aria-label', oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+  $('bTema').title = $('bTema').getAttribute('aria-label');
+}
+$('bTema').onclick = () => {
+  document.documentElement.dataset.theme = temaActual() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('sb-tema', document.documentElement.dataset.theme); } catch (e) {}
+  pintarTema();
+};
+try { const t = localStorage.getItem('sb-tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintarTema);
+
+/* ---------- render ---------- */
+const MOV = 'GHJÑSZ';
+function render(e) {
+  estado = e;
+  const p = e.pred || {}, s = e.sensores || {}, info = e.info || {};
+  const conectado = !!e.conectado, pausa = conectado && !!e.pausa;
+  const sinMano = !p.l || p.l === '-' || p.l === '?' || p.l === 'NADA';   // NADA = la red ve algo que no es una letra (cara, fondo...)
+  const nivel = !conectado ? 'off' : pausa ? 'pausa' : sinMano ? 'nada' : p.ok ? 'ok' : 'duda';
+  const c = Math.max(0, Math.min(1, p.c || 0));
+  const showConf = nivel === 'ok' || nivel === 'duda' || nivel === 'pausa';
+  const palabra = e.palabra || '', len = palabra.length;
+  const lux = s.lux != null ? Math.round(s.lux) + ' lx' : '';
+  const luz0 = conectado ? (s.luz || 'na') : 'na', luz = luz0 === 'ok' ? 'buena' : luz0;   // la placa manda poca | ok | mucha | na
+
+  /* cabecera */
+  $('luz').innerHTML = luz === 'poca' ? '<span class="warn" role="status">' + ICON_POCA + 'Poca luz · ' + lux + '</span>'
+    : luz === 'mucha' ? '<span class="warn" role="status">' + ICON_SOL + 'Mucha luz · ' + lux + '</span>'
+    : luz === 'buena' ? '<span class="chip">' + ICON_SOL + 'Luz buena · ' + lux + '</span>' : '';
+  $('conn').innerHTML = conectado
+    ? '<span class="chip" style="color:var(--text)"><span class="dot"></span>' + (MODO === 'demo' ? 'Modo demo' : 'Conectado') + ' · ' + esc(e.puerto || '') + '</span>'
+    : '<span class="warn" role="status">Sin placa · ' + esc(e.puerto || 'COM?') + '</span>';
+  $('bPausa').innerHTML = (pausa ? ICON_PLAY : ICON_PAUSE) + (pausa ? 'Reanudar' : 'Pausar') + '<span class="k">P</span>';
+  $('bPausa').disabled = !conectado;
+
+  /* bloques de estado */
+  $('off').hidden = conectado;
+  $('offPuerto').textContent = e.puerto || 'COM?';
+  $('lec').hidden = !conectado;
+  $('bandPausa').hidden = !pausa;
+  $('bandLuz').hidden = !(luz === 'poca' || luz === 'mucha');
+  $('luzTxt').innerHTML = (luz === 'poca'
+    ? '<b style="font-weight:600">Poca luz (' + lux + ').</b> La lectura puede fallar: enciende una lámpara o acércate a una ventana.'
+    : '<b style="font-weight:600">Mucha luz (' + lux + ').</b> El contraluz borra los dedos: evita tener la ventana o el proyector detrás de la mano.');
+
+  /* letra */
+  $('ms').textContent = conectado && p.ms ? p.ms + ' ms' : '';
+  const L = esc(p.l || '');
+  $('letraBox').innerHTML =
+    nivel === 'ok' ? '<span class="letra">' + L + '</span>'
+    : nivel === 'duda' ? '<span style="display:flex;align-items:flex-start;gap:0"><span class="letra dim">' + L + '</span><span class="q">?</span></span>'
+    : nivel === 'pausa' ? '<span class="letra dim">' + L + '</span>'
+    : '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--muted)">' + ICON_MANO + '<span style="font-weight:500;font-size:20px;color:var(--text)">Esperando mano</span></div>';
+  const pct = Math.round(c * 100);
+  $('meter').setAttribute('aria-valuenow', showConf ? pct : 0);
+  $('fill').style.width = showConf ? pct + '%' : '0%';
+  $('fill').className = 'fill' + (nivel === 'ok' ? '' : ' duda');
+  $('tick').style.left = Math.round(UMBRAL * 100) + '%';
+  $('confL').textContent = 'Confianza · umbral ' + Math.round(UMBRAL * 100) + ' %';
+  $('confPct').textContent = showConf ? pct + ' %' : '—';
+  $('msg').innerHTML =
+    nivel === 'ok' ? ICON_OK + '<span><b>Lectura segura.</b> <span class="m">Se agrega si coinciden ' + (info.votos || 5) + ' de ' + (info.ventana || 8) + ' cuadros.</span></span>'
+    : nivel === 'duda' ? ICON_ALERTA + '<span><b>Dudosa.</b> <span class="m">No se agrega: la confianza está bajo el umbral.</span></span>'
+    : nivel === 'nada' ? '<span class="m">Coloca la mano frente a la cámara, a unos 40 cm.</span>'
+    : '<span class="m">Última lectura antes de pausar.</span>';
+
+  /* palabra */
+  const px = len <= 6 ? 88 : len <= 10 ? 60 : 36, vw = len <= 6 ? 7 : len <= 10 ? 4.6 : 2.8;
+  $('wLen').textContent = len + ' / 16';
+  $('palabra').innerHTML = len
+    ? '<span class="w" style="font-size:clamp(32px,' + vw + 'vw,' + px + 'px)">' + esc(palabra) + '</span><span class="caret" style="height:' + Math.round(px * .75) + 'px"></span>'
+    : '<span class="caret" style="height:48px;margin:0"></span><span style="font-size:16px;color:var(--muted);margin-left:12px;padding-bottom:2px">Aún sin letras</span>';
+  const sug = conectado ? (e.sugerencias || []) : [];
+  $('sugs').innerHTML = sug.length ? '<span class="l">Diccionario</span>' + sug.map((x) => '<span class="s">' + esc(x) + '</span>').join('') : '';
+  $('bEnter').disabled = $('bBorrar').disabled = $('bLimpiar').disabled = !conectado || len === 0;
+  const letras = (e.letras || []).slice(0, 10);
+  $('ult').innerHTML = letras.length
+    ? letras.map((x) => '<span><b>' + esc(x.l) + '</b><i>' + Math.round(x.c * 100) + ' %</i></span>').join('')
+    : '<span style="font-size:14px;color:var(--muted)">Todavía no hay letras en esta palabra.</span>';
+
+  /* abecedario */
+  const activa = showConf && nivel !== 'pausa' ? p.l : null;
+  $('abc').parentElement.style.opacity = conectado ? 1 : .45;
+  $('abc').innerHTML = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('').map((l) => {
+    if (MOV.includes(l)) return '<div class="c mov" title="Letra con movimiento: próximamente">' + l + '</div>';
+    if (l === activa) return nivel === 'ok' ? '<div class="c on" aria-current="true">' + l + '</div>' : '<div class="c duda">' + l + '</div>';
+    return '<div class="c">' + l + '</div>';
+  }).join('');
+
+  /* dictado: la hora de cada palabra la anota el navegador */
+  const dict = e.dictado || [];
+  while (horas.length < dict.length) horas.push(hhmmss());
+  if (horas.length > dict.length) horas.length = dict.length;
+  const total = e.total_palabras ?? dict.length;
+  $('dTotal').textContent = total === 1 ? '1 palabra' : total + ' palabras';
+  $('dLleno').hidden = dict.length === 0;
+  $('dVacio').hidden = dict.length > 0;
+  $('dTexto').textContent = dict.join(' ');
+  $('dLista').innerHTML = dict.map((w, i) => '<li><span class="t">' + (horas[i] || '—') + '</span><span class="p">' + esc(w) + '</span></li>').reverse().join('');
+
+  /* cámara en vivo */
+  const camOk = conectado && !!info.cam;
+  const cam = e.camara || {};
+  const quiereVivo = MODO === 'demo' ? vivoDemo : e.vivo !== false;
+  if (camOk && cam.n != null && cam.n !== ultN) {
+    const t = performance.now();
+    if (ultN >= 0 && ultT && cam.n > ultN) { const inst = 1000 * (cam.n - ultN) / (t - ultT); fpsVideo = fpsVideo ? .7 * fpsVideo + .3 * inst : inst; }
+    ultN = cam.n; ultT = t;
+    if (MODO === 'demo') { $('vid').src = imagen; $('vid').classList.add('px'); }
+    if (cam.n > 0 || MODO === 'demo') $('vid').hidden = false;
+  }
+  /* el video HD llega como MJPEG: una sola conexion que el navegador va pintando */
+  if (MODO === 'api') {
+    const debe = camOk && quiereVivo;
+    if (debe && !videoAbierto) { videoAbierto = true; $('vid').src = '/api/video.mjpg?t=' + Date.now(); }
+    if (!debe && videoAbierto) { videoAbierto = false; $('vid').src = camOk ? '/api/frame.jpg?t=' + Date.now() : ''; }
+  }
+  const fresco = camOk && ultT && performance.now() - ultT < 2500 && quiereVivo;
+  $('vidBox').classList.toggle('off', !fresco);
+  $('vidBadge').className = 'badge' + (fresco ? ' live' : '');
+  $('vidBadgeTxt').textContent = fresco ? 'EN VIVO' : (!conectado ? 'SIN PLACA' : !quiereVivo ? 'DETENIDO' : 'SIN SEÑAL');
+  $('vidPh').textContent = $('vid').hidden ? (!conectado ? 'Sin placa' : !info.cam ? 'Sin cámara' : 'Esperando el primer cuadro…') : '';
+  const lado = info.video || 240, giro = info.rot != null ? info.rot + '°' : '—';
+  $('camFps').textContent = (fresco && fpsVideo ? fmt(fpsVideo, 0) + ' cuadros/s · ' : '') + lado + ' × ' + lado;
+  $('camTxt').textContent = !conectado ? 'Conecta la placa para ver la cámara.'
+    : !info.cam ? 'La placa no encontró la cámara. Revisa el conector y reinicia la ESP32-S3.'
+    : !quiereVivo ? 'Video detenido. Pulsa C para reanudarlo.'
+    : 'El cuadrado central de la cámara: la red ve esta misma zona reducida a 96 × 96. Orientación: giro ' + giro + (info.espejo ? ', con espejo' : '') + '. Si la mano no sale derecha, usa Girar o Espejo (queda guardado en la placa).'
+    + (pausa ? ' En pausa el video sigue, pero no se reconocen letras.' : '');
+  $('bImgTxt').textContent = quiereVivo ? 'Detener video' : 'Ver video en vivo';
+  $('bImagen').disabled = !camOk;
+  $('bGirar').disabled = $('bEspejo').disabled = $('bOrient').disabled = !camOk;
+
+  /* diagnóstico */
+  $('diagRes').textContent = conectado ? fmt(s.fps, 1) + ' fps · ' + (s.ms ?? p.ms ?? '—') + ' ms · ' + (info.modelo || 'modelo') + ' (' + (info.n || 21) + ' clases)' : 'Sin datos de la placa';
+  $('dFps').textContent = fmt(s.fps, 1);
+  $('dMs').textContent = s.ms ?? p.ms ?? '—';
+  $('dD').textContent = p.d != null ? fmt(p.d, 0) : '—';
+  $('dTot').textContent = s.total != null ? fmt(s.total, 0) + ' cuadros procesados' : '';
+  $('dModelo').textContent = info.modelo || '—';
+  $('dClases').textContent = (info.n || 21) + ' clases · ' + (info.clases || '');
+  $('dAuto').textContent = info.autotest ? 'Autotest correcto (dif. ' + info.autotest_dif + ')' : 'Autotest pendiente';
+  $('dArena').textContent = info.arena_usada ? 'Arena usada: ' + Math.round(info.arena_usada / 1024) + ' KB' : '';
+  const hw = (n, v) => '<span class="hw"><b>' + (v ? '✓' : '×') + '</b>' + n + '<em>' + (v ? 'detectado' : 'no detectado') + '</em></span>';
+  $('dHw').innerHTML = hw('Cámara', conectado && info.cam) + hw('Pantalla OLED', conectado && info.oled) + hw('Luz BH1750', conectado && info.bh) + hw('Energía INA219', conectado && info.ina);
+  $('dIna').innerHTML = conectado && s.ina
+    ? '<div class="nums"><div><b>' + fmt(s.V, 2) + '</b><small>V</small></div><div><b>' + fmt(s.mA, 0) + '</b><small>mA</small></div><div><b>' + fmt(s.mW, 0) + '</b><small>mW</small></div></div>'
+    : '<span style="font-size:14px;color:var(--muted)">Sin sensor de energía conectado.</span>';
+  const pl = e.placa;
+  $('dPlacaBox').hidden = !(conectado && pl);
+  if (pl) {
+    const pp = pl.pred || {};
+    $('dPlacaL').textContent = pp.l ? pp.l + ' · ' + Math.round((pp.c || 0) * 100) + ' %' : '—';
+    $('dPlacaP').textContent = 'Palabra en la placa: ' + (pl.palabra || '—');
+    $('dPlacaM').textContent = (pl.modelo || '') + (pp.ms ? ' · ' + Math.round(pp.ms) + ' ms por cuadro' : '') + (pl.pausa ? ' · en pausa' : '');
+  }
+  $('dCons').innerHTML = (e.consola || []).map((x) => '<span>' + esc(x) + '</span>').join('');
+}
+
+/* ---------- comandos ---------- */
+function cmd(a) {
+  if (a === 'video') {
+    if (MODO === 'demo') { vivoDemo = !vivoDemo; return render(demoEstado()); }
+    const nuevo = !(estado && estado.vivo !== false);
+    fetch('/api/vivo/' + (nuevo ? 'on' : 'off'), { method: 'POST' }).then(poll).catch(() => {});
+    return;
+  }
+  if (MODO === 'demo') return demoCmd(a);
+  API.cmd(a).then(poll).catch(() => {});
+}
+$('bPausa').onclick = () => cmd('pausa');
+$('bEnter').onclick = () => cmd('enter');
+$('bBorrar').onclick = () => cmd('borrar');
+$('bLimpiar').onclick = () => cmd('limpiar');
+$('bImagen').onclick = () => cmd('video');
+$('bGirar').onclick = () => cmd('girar');
+$('bEspejo').onclick = () => cmd('espejo');
+$('bOrient').onclick = () => cmd('orientacion');
+$('vid').onerror = () => { if (MODO === 'api' && videoAbierto) { videoAbierto = false; setTimeout(poll, 1500); } };
+$('bNuevo').onclick = () => cmd('nuevo');
+$('bReintentar').onclick = () => { if (MODO === 'api') poll(); };
+$('bDiag').onclick = () => {
+  diagAbierto = !diagAbierto;
+  $('diagB').hidden = !diagAbierto;
+  $('bDiag').setAttribute('aria-expanded', diagAbierto);
+  $('chev').style.transform = diagAbierto ? 'rotate(180deg)' : '';
+};
+addEventListener('keydown', (ev) => {
+  const t = ev.target && ev.target.tagName;
+  if (t === 'INPUT' || t === 'TEXTAREA' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const m = { Enter: 'enter', Backspace: 'borrar', Escape: 'limpiar', p: 'pausa', P: 'pausa', c: 'video', C: 'video', g: 'girar', G: 'girar', e: 'espejo', E: 'espejo' };
+  const a = m[ev.key];
+  if (!a || (ev.key === 'Enter' && t === 'BUTTON')) return;
+  ev.preventDefault();
+  cmd(a);
+});
+
+/* ---------- modo API ---------- */
+async function poll() {
+  try {
+    const r = await fetch(API.estado, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    render(await r.json());
+  } catch (err) {
+    render({ ...(estado || {}), conectado: false });
+  }
+}
+
+/* ---------- modo demo: simula la placa ---------- */
+const DEMO_BASE = {
+  conectado: true, puerto: 'COM5',
+  info: { modelo: 'lsc21_int8', n: 21, clases: 'ABCDEFIKLMNOPQRTUVWXY', autotest: 1, autotest_dif: 0.002, arena_usada: 61440, cam: 1, oled: 1, bh: 1, ina: 1, rot: 90, espejo: 0, video: 240 },
+  pred: { l: '', c: 0, ok: 0, ms: 355 }, palabra: '', sugerencias: [], dictado: [], total_palabras: 0, letras: [],
+  sensores: { lux: 333.3, luz: 'buena', V: 5.02, mA: 212, mW: 1064, ina: 1, ms: 355, fps: 2.7, total: 4812 },
+  pausa: false, camara: { n: 0 }, vivo: true,
+  consola: ['SignBridge v1.4 · ESP32-S3', 'Modelo lsc21_int8 cargado (21 clases)', 'Autotest OK dif=0.002', 'BH1750 OK · INA219 OK · OLED OK', 'Cámara 96x96 gris OK', 'Listo. Umbral 0.60, votos 5/8']
+};
+const DICT = ['LUNA', 'LUNES', 'CLARO', 'CLARA', 'CLAVE', 'MANO', 'MAMA', 'MANTA', 'NUEVA', 'NUEVO', 'NUBE', 'PERRO', 'PERA', 'PELO', 'TREN', 'TUNA'];
+const WORDS = ['LUNA', 'CLARO', 'MANO', 'NUEVA', 'PERRO'], STATIC = 'ABCDEFIKLMNOPQRTUVWXY';
+const D = { wi: 0, li: 0, t: 0, idle: 0, palabra: '', letras: [], dictado: ['MI', 'NOMBRE'], pausa: false, pred: { l: '', c: 0, ok: 0, ms: 350 }, total: 0 };
+horas = ['10:38:02', '10:38:41'];
+
+function mkImg(seed) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 96;
+  const x = cv.getContext('2d'), im = x.createImageData(96, 96), cx = 44 + (seed % 9), cy = 52;
+  for (let j = 0; j < 96; j++) for (let i = 0; i < 96; i++) {
+    const dx = (i - cx) / 26, dy = (j - cy) / 34;
+    const v = Math.max(0, Math.min(255, 60 + j * .5 + 130 * Math.exp(-(dx * dx + dy * dy) * 1.6) + (Math.random() * 22 - 11)));
+    const k = (j * 96 + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = v; im.data[k + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); return cv.toDataURL();
+}
+function demoRegistrar() { if (!D.palabra) return; D.dictado.push(D.palabra); D.palabra = ''; D.letras = []; }
+function demoTick() {
+  if (D.pausa) return render(demoEstado());
+  D.total++;
+  if (vivoDemo) imagen = mkImg(D.total);
+  const w = WORDS[D.wi % WORDS.length];
+  if (D.li >= w.length) {
+    D.pred = { l: '', c: .03, ok: 0, ms: 352 };
+    if (++D.idle > 6) { demoRegistrar(); D.wi++; D.li = 0; D.idle = 0; }
+  } else {
+    const tg = w[D.li], t = D.t++;
+    if (t < 2) D.pred = { l: '', c: .05, ok: 0, ms: 351 };
+    else if (t < 5) D.pred = { l: STATIC[Math.floor(Math.random() * STATIC.length)], c: .25 + Math.random() * .25, ok: 0, ms: 350 + Math.round(Math.random() * 12) };
+    else D.pred = { l: tg, c: .78 + Math.random() * .18, ok: 1, ms: 350 + Math.round(Math.random() * 12) };
+    if (t === 8 && D.palabra.length < 16) { D.palabra += tg; D.letras.unshift({ l: tg, c: D.pred.c }); }
+    if (t >= 10) { D.t = 0; D.li++; }
+  }
+  render(demoEstado());
+}
+function demoEstado() {
+  return {
+    ...DEMO_BASE, camara: { n: D.total }, vivo: vivoDemo, pred: D.pred, palabra: D.palabra, pausa: D.pausa,
+    sugerencias: D.palabra ? DICT.filter((x) => x.startsWith(D.palabra)).slice(0, 4) : [],
+    letras: D.letras.slice(0, 10), dictado: D.dictado.slice(-60), total_palabras: D.dictado.length,
+    sensores: { ...DEMO_BASE.sensores, ms: D.pred.ms, total: 4800 + D.total, lux: 330 + (D.total % 7) }
+  };
+}
+function demoCmd(a) {
+  if (a === 'enter') { demoRegistrar(); D.wi++; D.li = 0; D.t = 0; }
+  if (a === 'borrar') { D.palabra = D.palabra.slice(0, -1); D.letras.shift(); D.li = Math.max(0, D.li - 1); D.t = 0; }
+  if (a === 'limpiar') { D.palabra = ''; D.letras = []; D.li = 0; D.t = 0; }
+  if (a === 'pausa') D.pausa = !D.pausa;
+  if (a === 'nuevo') { D.dictado = []; horas = []; }
+  if (a === 'girar') DEMO_BASE.info.rot = ((DEMO_BASE.info.rot || 0) + 90) % 360;
+  if (a === 'espejo') DEMO_BASE.info.espejo = DEMO_BASE.info.espejo ? 0 : 1;
+  render(demoEstado());
+}
+
+/* ---------- arranque ---------- */
+pintarTema();
+if (MODO === 'demo') { imagen = mkImg(3); render(demoEstado()); setInterval(demoTick, 350); }
+else { poll(); setInterval(poll, API.intervaloMs); }
+</script>
+</body>
+</html>

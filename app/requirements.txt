@@ -1,0 +1,8 @@
+flask
+pyserial
+numpy
+pillow
+onnxruntime
+pytest
+requests
+streamlit

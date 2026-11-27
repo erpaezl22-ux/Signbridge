@@ -1,0 +1,148 @@
+{
+  "clases": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y"
+  ],
+  "particion": {
+    "tipo": "bloques contiguos por letra (optimista: fotos parecidas de la misma sesion)"
+  },
+  "n_train": 3680,
+  "n_val": 786,
+  "n_test": 799,
+  "reduccion": "box",
+  "test_acc_float": 0.6745932415519399,
+  "test_acc_int8": 0.6695869837296621,
+  "caida_int8_puntos": 0.5006257822277815,
+  "evaluado_con": "TFLM de Chirale (igual que la placa)",
+  "test_acc_motor_placa": 0.6695869837296621,
+  "tflite_int8_kb": 70.4140625,
+  "parametros": 62117,
+  "epocas": 56,
+  "por_clase_int8": {
+    "A": {
+      "recall": 0.5,
+      "precision": 0.7037037037037037,
+      "n_test": 38
+    },
+    "B": {
+      "recall": 0.15789473684210525,
+      "precision": 0.15,
+      "n_test": 38
+    },
+    "C": {
+      "recall": 1.0,
+      "precision": 1.0,
+      "n_test": 42
+    },
+    "D": {
+      "recall": 0.8461538461538461,
+      "precision": 0.868421052631579,
+      "n_test": 39
+    },
+    "E": {
+      "recall": 0.06896551724137931,
+      "precision": 0.08333333333333333,
+      "n_test": 29
+    },
+    "F": {
+      "recall": 0.5142857142857142,
+      "precision": 0.1935483870967742,
+      "n_test": 35
+    },
+    "I": {
+      "recall": 0.3076923076923077,
+      "precision": 0.8571428571428571,
+      "n_test": 39
+    },
+    "K": {
+      "recall": 1.0,
+      "precision": 0.9047619047619048,
+      "n_test": 38
+    },
+    "L": {
+      "recall": 1.0,
+      "precision": 0.95,
+      "n_test": 38
+    },
+    "M": {
+      "recall": 1.0,
+      "precision": 0.6290322580645161,
+      "n_test": 39
+    },
+    "N": {
+      "recall": 0.34210526315789475,
+      "precision": 1.0,
+      "n_test": 38
+    },
+    "O": {
+      "recall": 0.8421052631578947,
+      "precision": 0.6530612244897959,
+      "n_test": 38
+    },
+    "P": {
+      "recall": 0.9736842105263158,
+      "precision": 0.9024390243902439,
+      "n_test": 38
+    },
+    "Q": {
+      "recall": 0.5,
+      "precision": 0.6785714285714286,
+      "n_test": 38
+    },
+    "R": {
+      "recall": 0.4418604651162791,
+      "precision": 0.95,
+      "n_test": 43
+    },
+    "T": {
+      "recall": 0.5789473684210527,
+      "precision": 0.4888888888888889,
+      "n_test": 38
+    },
+    "U": {
+      "recall": 0.7105263157894737,
+      "precision": 0.8709677419354839,
+      "n_test": 38
+    },
+    "V": {
+      "recall": 0.6578947368421053,
+      "precision": 0.8620689655172413,
+      "n_test": 38
+    },
+    "W": {
+      "recall": 1.0,
+      "precision": 0.6964285714285714,
+      "n_test": 39
+    },
+    "X": {
+      "recall": 0.5263157894736842,
+      "precision": 0.7692307692307693,
+      "n_test": 38
+    },
+    "Y": {
+      "recall": 0.9210526315789473,
+      "precision": 0.8974358974358975,
+      "n_test": 38
+    }
+  },
+  "modelo_exportado": "final: reentrenado con todas las imagenes durante 49 epocas"
+}

@@ -1,0 +1,162 @@
+{
+  "clases": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "NADA"
+  ],
+  "particion": {
+    "tipo": "sesion apartada: test = P03 (el modelo nunca la vio)",
+    "test": [
+      "P03"
+    ],
+    "entrenamiento": [
+      "P01",
+      "P02",
+      "publico"
+    ]
+  },
+  "n_train": 5308,
+  "n_val": 965,
+  "n_test": 810,
+  "reduccion": "box",
+  "test_acc_float": 0.07037037037037037,
+  "test_acc_int8": 0.07654320987654321,
+  "caida_int8_puntos": -0.6172839506172839,
+  "evaluado_con": "TFLM de Chirale (igual que la placa)",
+  "test_acc_motor_placa": 0.07654320987654321,
+  "tflite_int8_kb": 70.5,
+  "parametros": 62182,
+  "epocas": 60,
+  "por_clase_int8": {
+    "A": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "B": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "C": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "D": {
+      "recall": 0.016666666666666666,
+      "precision": 0.01639344262295082,
+      "n_test": 60
+    },
+    "E": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "F": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 60
+    },
+    "I": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "K": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "L": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "M": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "N": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "O": {
+      "recall": 0.9666666666666667,
+      "precision": 0.08192090395480225,
+      "n_test": 30
+    },
+    "P": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "Q": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "R": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "T": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 60
+    },
+    "U": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "V": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "W": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "X": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "Y": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "n_test": 30
+    },
+    "NADA": {
+      "recall": 0.35555555555555557,
+      "precision": 0.11764705882352941,
+      "n_test": 90
+    }
+  },
+  "modelo_exportado": "final: reentrenado con todas las imagenes durante 59 epocas"
+}

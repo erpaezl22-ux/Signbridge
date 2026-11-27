@@ -1,0 +1,154 @@
+{
+  "clases": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "NADA"
+  ],
+  "particion": {
+    "tipo": "bloques contiguos por letra (optimista: fotos parecidas de la misma sesion)"
+  },
+  "n_train": 4360,
+  "n_val": 948,
+  "n_test": 965,
+  "reduccion": "box",
+  "test_acc_float": 0.6466321243523316,
+  "test_acc_int8": 0.6528497409326425,
+  "caida_int8_puntos": -0.6217616580310836,
+  "evaluado_con": "TFLM de Chirale (igual que la placa)",
+  "test_acc_motor_placa": 0.6528497409326425,
+  "tflite_int8_kb": 70.5,
+  "parametros": 62182,
+  "epocas": 40,
+  "por_clase_int8": {
+    "A": {
+      "recall": 0.4423076923076923,
+      "precision": 0.7931034482758621,
+      "n_test": 52
+    },
+    "B": {
+      "recall": 0.3584905660377358,
+      "precision": 0.40425531914893614,
+      "n_test": 53
+    },
+    "C": {
+      "recall": 0.9375,
+      "precision": 0.9,
+      "n_test": 48
+    },
+    "D": {
+      "recall": 0.8444444444444444,
+      "precision": 0.6031746031746031,
+      "n_test": 45
+    },
+    "E": {
+      "recall": 0.17142857142857143,
+      "precision": 0.25,
+      "n_test": 35
+    },
+    "F": {
+      "recall": 0.5121951219512195,
+      "precision": 0.25301204819277107,
+      "n_test": 41
+    },
+    "I": {
+      "recall": 0.37777777777777777,
+      "precision": 0.7083333333333334,
+      "n_test": 45
+    },
+    "K": {
+      "recall": 0.9318181818181818,
+      "precision": 0.803921568627451,
+      "n_test": 44
+    },
+    "L": {
+      "recall": 0.8636363636363636,
+      "precision": 0.7307692307692307,
+      "n_test": 44
+    },
+    "M": {
+      "recall": 0.8666666666666667,
+      "precision": 0.639344262295082,
+      "n_test": 45
+    },
+    "N": {
+      "recall": 0.20454545454545456,
+      "precision": 0.75,
+      "n_test": 44
+    },
+    "O": {
+      "recall": 0.7954545454545454,
+      "precision": 0.6481481481481481,
+      "n_test": 44
+    },
+    "P": {
+      "recall": 0.9545454545454546,
+      "precision": 0.8235294117647058,
+      "n_test": 44
+    },
+    "Q": {
+      "recall": 0.45454545454545453,
+      "precision": 0.8695652173913043,
+      "n_test": 44
+    },
+    "R": {
+      "recall": 0.4897959183673469,
+      "precision": 0.9230769230769231,
+      "n_test": 49
+    },
+    "T": {
+      "recall": 0.7872340425531915,
+      "precision": 0.5441176470588235,
+      "n_test": 47
+    },
+    "U": {
+      "recall": 0.7045454545454546,
+      "precision": 0.7380952380952381,
+      "n_test": 44
+    },
+    "V": {
+      "recall": 0.5909090909090909,
+      "precision": 0.7027027027027027,
+      "n_test": 44
+    },
+    "W": {
+      "recall": 0.9333333333333333,
+      "precision": 0.5526315789473685,
+      "n_test": 45
+    },
+    "X": {
+      "recall": 0.4090909090909091,
+      "precision": 0.75,
+      "n_test": 44
+    },
+    "Y": {
+      "recall": 0.8863636363636364,
+      "precision": 0.8478260869565217,
+      "n_test": 44
+    },
+    "NADA": {
+      "recall": 1.0,
+      "precision": 0.9090909090909091,
+      "n_test": 20
+    }
+  },
+  "modelo_exportado": "final: reentrenado con todas las imagenes durante 33 epocas"
+}

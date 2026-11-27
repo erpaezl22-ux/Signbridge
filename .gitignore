@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+app/signbridge.db
+app/dictado.txt
+*.zip

@@ -1,0 +1,41 @@
+{
+  "nombre": "pc_v1",
+  "clases": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "NADA"
+  ],
+  "entrada": "gris 96x96, valores 0..255 (float32), forma (N,96,96,1)",
+  "preproceso": "cuadrado central -> 96x96 con Pillow BOX (igual que la placa)",
+  "evaluacion": {
+    "acierto": 0.8458029197080292,
+    "n": 1096,
+    "acierto_P01": 0.8409090909090909,
+    "acierto_P02": 0.8974358974358975,
+    "acierto_P03": 0.816793893129771,
+    "acierto_publico": 0.8460575719649562,
+    "nada_bien": 34,
+    "nada_total": 34,
+    "letra_como_nada": 3,
+    "nada_como_letra": 0
+  }
+}

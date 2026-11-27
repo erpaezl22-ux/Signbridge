@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge · Captura</title>
+<style>
+/* Mismos tokens que la pantalla de dictado (paleta Grafito). */
+:root{--bg:#fafafa;--surface:#ffffff;--text:#171717;--muted:#5f5f5f;--line:#e8e8e8;--accent:#171717;--on:#ffffff;--soft:#efefef;--warn-bg:#fbf1d9;--warn-ink:#6b4200;--track:#e6e6e6;--rec:#d62828;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f10;--surface:#18181a;--text:#f2f2f2;--muted:#a1a1a6;--line:#2a2a2d;--accent:#f2f2f2;--on:#0f0f10;--soft:#26262a;--warn-bg:#2e240e;--warn-ink:#f3d08a;--track:#2a2a2d;--rec:#ff5a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0f10;--surface:#18181a;--text:#f2f2f2;--muted:#a1a1a6;--line:#2a2a2d;--accent:#f2f2f2;--on:#0f0f10;--soft:#26262a;--warn-bg:#2e240e;--warn-ink:#f3d08a;--track:#2a2a2d;--rec:#ff5a52;color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.l{font-size:13px;font-weight:500;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);font-family:inherit;font-weight:500;font-size:14px;line-height:1;text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--soft)}
+.btn:focus-visible,input:focus-visible,.c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+.btn.line{border-color:var(--line)}
+.btn.main{background:var(--accent);color:var(--on);min-height:50px;font-size:15px}
+.btn.main:hover{background:var(--accent);filter:brightness(1.15)}
+.k{font-size:12px;color:var(--muted);margin-left:auto;padding-left:8px}
+.btn.main .k{color:inherit;opacity:.75}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.warn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--warn-bg);color:var(--warn-ink);font-size:13px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:20px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-right:auto}
+.brand b{font-weight:600;font-size:18px;letter-spacing:-.01em}
+.hdr-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+
+main{flex:1;display:flex;flex-wrap:wrap;gap:24px;padding:clamp(16px,3vw,32px);align-items:flex-start}
+.col{flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:24px}
+aside{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.pad{padding:clamp(18px,2.5vw,24px);display:flex;flex-direction:column;gap:16px}
+.row-b{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+
+/* video */
+.vid{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.vid img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.vid .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px;font-size:14px;color:var(--muted)}
+.vid.grabando{outline:3px solid var(--rec);outline-offset:-3px}
+.vid.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.35;animation:flash .25s ease-out forwards}
+@keyframes flash{to{opacity:0}}
+.badge{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:600}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.badge.live i{background:var(--rec);animation:pulso 1.2s infinite}
+@keyframes pulso{50%{opacity:.25}}
+.cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(96px,18vw,180px);font-weight:600;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+.guia{position:absolute;inset:12%;border:1.5px dashed rgba(255,255,255,.55);border-radius:14px;pointer-events:none}
+.barra{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.35)}
+.barra div{height:100%;background:var(--rec);transition:width .2s}
+.cam-acts{display:flex;flex-wrap:wrap;gap:8px}
+.tx{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){.badge.live i{animation:none}.vid.flash::after{animation:none;opacity:0}}
+
+/* formulario */
+.campos{display:flex;flex-wrap:wrap;gap:14px 16px}
+.campo{display:flex;flex-direction:column;gap:6px;flex:1 1 140px;min-width:0}
+.campo.ancho{flex-basis:100%}
+input[type=text],input[type=number]{font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 12px;width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:42px}
+.seg button{flex:1;font:inherit;font-size:14px;font-weight:500;border:0;background:transparent;color:var(--text);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+
+/* letras */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.c{position:relative;height:52px;border-radius:10px;background:var(--bg);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:var(--text);cursor:pointer;padding:0}
+.c b{font-size:17px;font-weight:600;line-height:1}
+.c small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.c.sel{border-color:var(--accent);border-width:2px}
+.c.ok{background:var(--accent);color:var(--on)}.c.ok small{color:inherit;opacity:.75}
+.c.nada{grid-column:span 2}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}.leyenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.instr{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:12px;background:var(--bg)}
+.instr b{font-size:16px;font-weight:600}
+.instr ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--muted)}
+.instr p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .main{flex:1 1 260px}
+.prog{display:flex;align-items:center;gap:14px}
+.prog img,.prog .ph96{width:72px;height:72px;border-radius:8px;image-rendering:pixelated;flex:none;background:var(--bg);border:1px solid var(--line)}
+.prog .tx b{color:var(--text);font-weight:600}
+.err{color:var(--warn-ink);background:var(--warn-bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.total{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><b>SignBridge</b><span class="l">Captura del dataset propio</span></div>
+  <div class="hdr-r">
+    <span id="conn"></span>
+    <a class="btn line" href="/"><svg viewBox="0 0 24 24" width="16" height="16"><path d="m15 18-6-6 6-6"/></svg>Volver al dictado</a>
+    <button class="btn line" id="bTema" type="button" style="width:40px;padding:0;justify-content:center"></button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card pad" aria-label="Cámara en vivo">
+      <div class="row-b"><span class="l">Cámara en vivo</span><span class="l" id="camFps" style="font-variant-numeric:tabular-nums"></span></div>
+      <div class="vid" id="vidBox">
+        <img id="vid" alt="Video en vivo de la cámara: el cuadrado central que se guarda en el dataset" hidden>
+        <div class="ph" id="vidPh">Esperando el video…</div>
+        <div class="guia" id="guia" title="Zona cómoda para la mano"></div>
+        <span class="badge" id="vidBadge"><i></i><span id="vidBadgeTxt">SIN SEÑAL</span></span>
+        <div class="cuenta" id="cuenta" hidden></div>
+        <div class="barra" id="barra" hidden><div id="barraFill" style="width:0"></div></div>
+      </div>
+      <div class="cam-acts">
+        <button class="btn line" type="button" id="bGirar"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Girar 90°</button>
+        <button class="btn line" type="button" id="bEspejo"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v18"/><path d="M8 7 4 12l4 5V7Z"/><path d="m16 7 4 5-4 5V7Z"/></svg>Espejo</button>
+      </div>
+      <p class="tx" id="camTxt">Antes de empezar, deja la imagen derecha: los dedos hacia arriba, como te ve otra persona. Lo que se guarda es este mismo cuadrado reducido a 96 × 96, igual que lo que analiza la red.</p>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card pad" aria-label="Sesión">
+      <div class="row-b"><span class="l">Sesión</span><span class="l total" id="totalPersona"></span></div>
+      <div class="campos">
+        <label class="campo"><span class="l">Persona (código anónimo)</span><input type="text" id="persona" value="P01" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        <div class="campo"><span class="l">Mano</span>
+          <div class="seg" role="group" aria-label="Mano"><button type="button" id="mDer" aria-pressed="true">Derecha</button><button type="button" id="mIzq" aria-pressed="false">Izquierda</button></div>
+        </div>
+        <label class="campo"><span class="l">Fotos por ronda</span><input type="number" id="n" value="18" min="1" max="100"></label>
+        <label class="campo"><span class="l">Segundos entre fotos</span><input type="number" id="pausa" value="0.5" min="0.2" max="3" step="0.1"></label>
+        <label class="campo ancho"><span class="l">Notas (fondo, luz, lugar)</span><input type="text" id="notas" maxlength="120" placeholder="p. ej. pared blanca, luz de ventana, salón 302"></label>
+      </div>
+      <p class="tx">Pide el consentimiento por escrito antes de grabar a otra persona. En las letras solo debe verse la mano; la cara solo va en NADA y solo si la persona lo aceptó. Nada de menores de edad.</p>
+    </section>
+
+    <section class="card pad" aria-label="Letras">
+      <div class="row-b">
+        <span class="l">Letras · elige con el teclado o con un clic</span>
+        <div class="leyenda"><span><i style="background:var(--accent)"></i>Completa</span><span><i style="border:2px solid var(--accent)"></i>Elegida</span></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="instr" id="instr"></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="acts">
+        <button class="btn main" type="button" id="bGrabar"><svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="12" r="7"/></svg><span id="bGrabarTxt">Capturar</span><span class="k">Espacio</span></button>
+        <button class="btn line" type="button" id="bParar" disabled>Detener<span class="k">Esc</span></button>
+      </div>
+      <div class="prog">
+        <img id="ultima" alt="Última foto guardada, 96 por 96 píxeles" hidden><div class="ph96" id="ultimaPh"></div>
+        <p class="tx" id="progTxt">La última foto guardada aparece aquí, tal como la verá la red.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CLASES = 'A B C D E F I K L M N O P Q R T U V W X Y NADA'.split(' ');
+const RONDAS_NADA = 3;                     // NADA necesita más variedad que una letra
+const ICON_SOL = '<svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const ICON_LUNA = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+let est = null, cuenta = {}, sel = 'A', mano = 'derecha', videoAbierto = false;
+let ultN = -1, ultT = 0, fps = 0, hechasPrev = 0, activaPrev = false;
+
+/* ---------- preferencias del navegador (solo comodidad) ---------- */
+function guardarPrefs() { try { localStorage.setItem('sb-captura', JSON.stringify({ persona: $('persona').value, mano, n: $('n').value, pausa: $('pausa').value, notas: $('notas').value, sel })); } catch (e) {} }
+try {
+  const p = JSON.parse(localStorage.getItem('sb-captura') || 'null');
+  if (p) { $('persona').value = p.persona || 'P01'; mano = p.mano || 'derecha'; $('n').value = p.n || 18; $('pausa').value = p.pausa || 0.5; $('notas').value = p.notas || ''; sel = CLASES.includes(p.sel) ? p.sel : 'A'; }
+  const t = localStorage.getItem('sb-tema'); if (t) document.documentElement.dataset.theme = t;
+} catch (e) {}
+
+/* ---------- tema ---------- */
+function temaActual() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+function pintarTema() { const o = temaActual() === 'dark'; $('bTema').innerHTML = o ? ICON_SOL : ICON_LUNA; $('bTema').setAttribute('aria-label', o ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'); }
+$('bTema').onclick = () => { document.documentElement.dataset.theme = temaActual() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('sb-tema', document.documentElement.dataset.theme); } catch (e) {} pintarTema(); };
+
+/* ---------- datos ---------- */
+const persona = () => $('persona').value.trim().toUpperCase();
+const nRonda = () => Math.max(1, Math.min(100, parseInt($('n').value, 10) || 18));
+const meta = (c) => c === 'NADA' ? nRonda() * RONDAS_NADA : nRonda();
+
+async function resumen() {
+  try {
+    const r = await fetch('/api/captura/resumen?persona=' + encodeURIComponent(persona()), { cache: 'no-store' });
+    const j = await r.json();
+    cuenta = j.cuenta || {};
+    $('progTxt').dataset.carpeta = j.carpeta || '';
+  } catch (e) {}
+  pintarLetras();
+}
+
+function pintarLetras() {
+  const activa = est && est.captura && est.captura.activa;
+  $('grid').innerHTML = CLASES.map((c) => {
+    const k = cuenta[c] || 0, ok = k >= meta(c);
+    return '<button type="button" class="c' + (c === 'NADA' ? ' nada' : '') + (ok ? ' ok' : '') + (c === sel ? ' sel' : '') + '" data-c="' + c + '"'
+      + (activa ? ' disabled' : '') + ' aria-pressed="' + (c === sel) + '" aria-label="' + c + ', ' + k + ' fotos"><b>' + c + '</b><small>' + k + (ok ? ' ✓' : '') + '</small></button>';
+  }).join('');
+  const total = CLASES.reduce((s, c) => s + (cuenta[c] || 0), 0), listas = CLASES.filter((c) => (cuenta[c] || 0) >= meta(c)).length;
+  $('totalPersona').textContent = persona() ? persona() + ' · ' + total + ' fotos · ' + listas + ' de ' + CLASES.length + ' completas' : '';
+  pintarInstr();
+}
+$('grid').onclick = (ev) => { const b = ev.target.closest('.c'); if (!b || b.disabled) return; sel = b.dataset.c; guardarPrefs(); pintarLetras(); };
+
+function pintarInstr() {
+  const k = cuenta[sel] || 0, falta = Math.max(0, meta(sel) - k);
+  if (sel === 'NADA') {
+    const ronda = Math.min(RONDAS_NADA, Math.floor(k / nRonda()) + 1);
+    $('instr').innerHTML = '<b>NADA · todo lo que NO es una letra</b><p>Así la red aprende a no confundir tu cara o el fondo con una letra. Haz ' + RONDAS_NADA + ' rondas distintas (vas en la ' + ronda + '):</p>'
+      + '<ul><li>Tu cara de frente, sin mano, y luego girando un poco la cabeza.</li><li>Cara y torso a 40–60 cm, moviéndote; el fondo vacío.</li><li>La mano entrando, bajando o quieta sin hacer ninguna letra.</li></ul>';
+  } else {
+    $('instr').innerHTML = '<b>Letra ' + esc(sel) + ' con la mano ' + mano + '</b><ul><li>Pon la mano dentro del recuadro punteado, a unos 20–30 cm: que llene buena parte de él.</li>'
+      + '<li>Entre fotos muévela un poco: más cerca o lejos, giro leve, otra posición en el cuadro.</li><li>Que no aparezca la cara: solo la mano.</li></ul>';
+  }
+  $('bGrabarTxt').textContent = falta > 0 ? 'Capturar ' + nRonda() + ' fotos de ' + sel : sel + ' ya está completa · capturar ' + nRonda() + ' más';
+}
+
+/* ---------- estado de la placa ---------- */
+async function poll() {
+  try {
+    const r = await fetch('/api/estado', { cache: 'no-store' });
+    est = await r.json();
+  } catch (e) { est = { conectado: false }; }
+  pintar();
+}
+
+function pintar() {
+  const e = est || {}, info = e.info || {}, cap = e.captura || {}, cam = e.camara || {};
+  const conectado = !!e.conectado, camOk = conectado && !!info.cam;
+  $('conn').innerHTML = conectado ? '<span class="chip" style="color:var(--text)"><span class="dot"></span>Conectado · ' + esc(e.puerto || '') + '</span>'
+    : '<span class="warn" role="status">Sin placa · ' + esc(e.puerto || 'COM?') + '</span>';
+  if (e.pausa && conectado) $('conn').innerHTML += ' <span class="warn">En pausa: la captura no funciona</span>';
+
+  /* video */
+  if (camOk && cam.n != null && cam.n !== ultN) {
+    const t = performance.now();
+    if (ultN >= 0 && cam.n > ultN && ultT) { const inst = 1000 * (cam.n - ultN) / (t - ultT); fps = fps ? .7 * fps + .3 * inst : inst; }
+    ultN = cam.n; ultT = t;
+    if (cam.n > 0) $('vid').hidden = false;
+  }
+  if (camOk && !videoAbierto) { videoAbierto = true; $('vid').src = '/api/video.mjpg?t=' + Date.now(); }
+  if (!camOk && videoAbierto) { videoAbierto = false; $('vid').removeAttribute('src'); $('vid').hidden = true; }
+  const fresco = camOk && ultT && performance.now() - ultT < 2500;
+  $('vidBadge').className = 'badge' + (fresco ? ' live' : '');
+  $('vidBadgeTxt').textContent = cap.activa && /^\d+\/\d+$/.test(cap.msg || '') ? 'GRABANDO ' + cap.msg : fresco ? 'EN VIVO' : !conectado ? 'SIN PLACA' : 'SIN SEÑAL';
+  $('vidPh').textContent = $('vid').hidden ? (!conectado ? 'Sin placa' : !info.cam ? 'Sin cámara' : 'Esperando el video…') : '';
+  $('camFps').textContent = (fresco && fps ? Math.round(fps) + ' cuadros/s · ' : '') + 'giro ' + (info.rot != null ? info.rot + '°' : '—') + (info.espejo ? ' · espejo' : '');
+  $('bGirar').disabled = $('bEspejo').disabled = !camOk || cap.activa;
+
+  /* captura */
+  const enCuenta = cap.activa && /^[123]$/.test(cap.msg || '');
+  $('cuenta').hidden = !enCuenta;
+  if (enCuenta) $('cuenta').textContent = cap.msg;
+  $('vidBox').classList.toggle('grabando', !!cap.activa && !enCuenta);
+  $('barra').hidden = !cap.activa;
+  $('barraFill').style.width = cap.n ? Math.round(100 * (cap.hechas || 0) / cap.n) + '%' : '0';
+  if (cap.activa && cap.hechas > hechasPrev) { $('vidBox').classList.remove('flash'); void $('vidBox').offsetWidth; $('vidBox').classList.add('flash'); refrescarUltima(); }
+  hechasPrev = cap.hechas || 0;
+
+  $('bGrabar').disabled = !camOk || !!cap.activa || !!e.pausa || !persona();
+  $('bParar').disabled = !cap.activa;
+  ['persona', 'n', 'pausa', 'notas'].forEach((id) => { $(id).disabled = !!cap.activa; });
+  $('mDer').disabled = $('mIzq').disabled = !!cap.activa;
+  $('err').hidden = !cap.error;
+  $('err').textContent = cap.error || '';
+  if (cap.activa) $('progTxt').innerHTML = enCuenta ? 'Prepárate: <b>' + esc(cap.letra) + '</b> empieza en ' + esc(cap.msg) + '…' : 'Guardando <b>' + esc(cap.letra) + '</b>: ' + (cap.hechas || 0) + ' de ' + cap.n + '. Mueve un poco la mano entre fotos.';
+  if (activaPrev && !cap.activa) { terminada(cap); }
+  activaPrev = !!cap.activa;
+}
+
+function refrescarUltima() { $('ultima').src = '/api/captura/ultima.png?t=' + Date.now(); $('ultima').hidden = false; $('ultimaPh').hidden = true; }
+
+async function terminada(cap) {
+  await resumen();
+  if (!cap.error && cap.msg === 'lista') {
+    $('progTxt').innerHTML = '<b>' + esc(cap.letra) + '</b>: ' + cap.hechas + ' fotos guardadas en ' + esc($('progTxt').dataset.carpeta || 'dataset_propio') + '.';
+    if ((cuenta[sel] || 0) >= meta(sel)) {                // salta a la siguiente que falte
+      const i = CLASES.indexOf(sel), sig = CLASES.slice(i + 1).concat(CLASES.slice(0, i)).find((c) => (cuenta[c] || 0) < meta(c));
+      if (sig) { sel = sig; guardarPrefs(); pintarLetras(); }
+    }
+  } else if (cap.msg === 'detenida') {
+    $('progTxt').innerHTML = 'Detenida: ' + (cap.hechas || 0) + ' fotos de <b>' + esc(cap.letra) + '</b> quedaron guardadas.';
+  }
+}
+
+/* ---------- acciones ---------- */
+async function grabar() {
+  if ($('bGrabar').disabled) return;
+  guardarPrefs();
+  hechasPrev = 0;
+  const r = await fetch('/api/captura/iniciar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ persona: persona(), letra: sel, n: nRonda(), mano, notas: $('notas').value, pausa: parseFloat($('pausa').value) || 0.5 }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) { $('err').hidden = false; $('err').textContent = j.error || 'No se pudo iniciar la captura.'; }
+  poll();
+}
+const parar = () => fetch('/api/captura/parar', { method: 'POST' }).then(poll);
+$('bGrabar').onclick = grabar;
+$('bParar').onclick = parar;
+$('bGirar').onclick = () => fetch('/api/cmd/girar', { method: 'POST' }).then(poll);
+$('bEspejo').onclick = () => fetch('/api/cmd/espejo', { method: 'POST' }).then(poll);
+function pintarMano() { $('mDer').setAttribute('aria-pressed', mano === 'derecha'); $('mIzq').setAttribute('aria-pressed', mano === 'izquierda'); }
+$('mDer').onclick = () => { mano = 'derecha'; pintarMano(); guardarPrefs(); pintarInstr(); };
+$('mIzq').onclick = () => { mano = 'izquierda'; pintarMano(); guardarPrefs(); pintarInstr(); };
+let tPersona = 0;
+$('persona').oninput = () => { clearTimeout(tPersona); tPersona = setTimeout(() => { guardarPrefs(); resumen(); }, 300); };
+$('n').oninput = () => { guardarPrefs(); pintarLetras(); };
+$('pausa').oninput = $('notas').oninput = guardarPrefs;
+$('vid').onerror = () => { if (videoAbierto) { videoAbierto = false; setTimeout(poll, 1500); } };
+
+addEventListener('keydown', (ev) => {
+  const t = ev.target && ev.target.tagName;
+  if (t === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === ' ' || ev.key === 'Spacebar') { ev.preventDefault(); grabar(); return; }
+  if (ev.key === 'Escape') { ev.preventDefault(); parar(); return; }
+  if (est && est.captura && est.captura.activa) return;
+  const i = CLASES.indexOf(sel);
+  if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); sel = CLASES[(i + (ev.key === 'ArrowRight' ? 1 : CLASES.length - 1)) % CLASES.length]; guardarPrefs(); pintarLetras(); return; }
+  const L = ev.key.length === 1 ? ev.key.toUpperCase() : '';
+  if (L === '0') { sel = 'NADA'; guardarPrefs(); pintarLetras(); }
+  else if (L && CLASES.includes(L)) { sel = L; guardarPrefs(); pintarLetras(); }
+});
+
+/* ---------- arranque ---------- */
+pintarTema();
+pintarMano();
+fetch('/api/vivo/on', { method: 'POST' }).catch(() => {});      // esta pagina siempre necesita el video
+resumen();
+poll();
+setInterval(poll, 300);
+</script>
+</body>
+</html>

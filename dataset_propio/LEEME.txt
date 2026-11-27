@@ -1,0 +1,41 @@
+DATASET PROPIO DE SIGNBRIDGE
+============================
+
+Aqui se guardan las fotos que tomes con la propia placa. Estructura (la crea sola la app):
+
+  dataset_propio/
+    labels.csv                 archivo, persona, letra, mano, fecha, lux, notas
+    P01/
+      A/  P01_A_001.png ...    imagenes 96x96 en gris: EXACTAMENTE lo que ve la red
+      B/  ...
+      NADA/                    todo lo que NO es una letra (ver abajo)
+    P02/ ...
+
+COMO CAPTURAR (recomendado: desde la app, con video en vivo)
+  1. Sube el firmware 11_signbridge y cierra el Monitor Serie.
+  2. cd signbridge_app\signbridge  ->  python app_dictado.py
+  3. Abre http://127.0.0.1:5000/captura  (o el boton "Capturar dataset").
+  4. Deja la imagen derecha con "Girar 90°" / "Espejo" (dedos hacia arriba). Se guarda en la placa.
+  5. Escribe el codigo de la persona (P01, P02...), elige la mano y la letra, y pulsa Espacio:
+     cuenta 3-2-1 y guarda 18 fotos (una cada ~0,5 s). Entre fotos mueve un poco la mano.
+     Al terminar salta sola a la siguiente letra que falte. Esc = detener.
+  Sin app (por consola):  cd ml  ->  python capturar_dataset.py --persona P01
+
+LA CLASE NADA (para que una cara o el fondo no se lean como letras)
+  La red solo conoce las 21 letras: si ve tu cara, elige la letra "mas parecida". NADA le ensena
+  que eso no es una letra. La pagina pide 3 rondas de NADA por persona, distintas entre si:
+    - tu cara de frente sin mano, y girando un poco la cabeza;
+    - cara y torso a 40-60 cm, moviendote; el fondo vacio;
+    - la mano entrando, bajando o quieta sin hacer ninguna letra.
+  La cara solo se graba con permiso de la persona.
+
+COMO ENTRENAR Y CARGAR EL MODELO NUEVO
+  cd ml
+  python entrenar.py --datos ../dataset_1.zip --datos ../dataset_propio --nombre propio_v1
+  (esto escribe model_data.h y modelo_info.h en ../11_signbridge; luego vuelve a subir el sketch)
+  Si en tu PC no se instala TensorFlow (Python 3.14 aun no lo soporta), pidele a Claude que entrene
+  con la carpeta dataset_propio y te deje el modelo en el sketch.
+
+Reglas: consentimiento escrito, ningun menor de edad, IDs anonimos (P01, P02...).
+Meta: 12 personas x 21 letras x ~18 fotos (+ 3 rondas de NADA). Minimo util: 8 personas.
+Con 3 o mas personas, entrenar.py prueba en personas que el modelo nunca vio (resultado valido para el informe).

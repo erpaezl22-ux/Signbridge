@@ -1,0 +1,46 @@
+SignBridge - app del PC
+=======================
+
+Instalar (una vez):   pip install flask pyserial requests streamlit pytest
+Probar la logica:     python -m pytest -q
+
+NUEVO (sistema embebido, 19-nov): APP DE DICTADO
+  python app_dictado.py              -> abre http://127.0.0.1:5000
+  python app_dictado.py --puerto COM5   (si no encuentra la placa sola)
+  python app_dictado.py --demo       -> sin placa (simulador), para probar la pagina
+  Teclas: Enter = registrar palabra | Retroceso = borrar letra | Esc = borrar palabra | P = pausa | C = parar/reanudar el video en vivo | G = girar 90 | E = espejo
+  La placa hace todo el reconocimiento; la app solo muestra, manda Enter y guarda en signbridge.db y dictado.txt.
+  Cierra el Monitor Serie de Arduino antes: el puerto USB solo lo puede usar un programa a la vez.
+
+ANTERIOR (version por Wi-Fi, se conserva):
+  Servidor:             python server.py                (terminal 1; puerto 5000)
+  Panel:                streamlit run dashboard.py      (terminal 2)
+  Simulador:            python simulate.py --word VIDA  (terminal 3)
+
+Archivos: app_dictado.py (dictado por USB) / core.py (buffer circular, votacion, palabras, diccionario hash) /
+server.py + dashboard.py + simulate.py (version Wi-Fi) / words_es.txt (628 palabras que se pueden deletrear
+con las 21 letras estaticas) / test_*.py (pruebas).
+
+
+INTERFAZ (web/index.html y web/captura.html)
+  - Las paginas estan en web/ (HTML/CSS/JS en un solo archivo cada una). Se leen del disco en cada
+    recarga: editalas y pulsa F5, no hace falta reiniciar la app.
+  - http://127.0.0.1:5000/?demo  = solo el diseno con datos simulados.
+  - Video en vivo HD: la placa manda el cuadrado central de la camara (240x240, JPEG) a ~10 cuadros/s
+    desde el otro nucleo, sin frenar el reconocimiento. La app lo reenvia al navegador como MJPEG
+    (/api/video.mjpg). Si cierras la pagina, la placa deja de mandarlo sola a los 6 s.
+  - Girar 90° / Espejo: corrigen la orientacion (la protoboard va de lado). Se guardan en la placa.
+  - /captura: captura del dataset propio con video. Guarda en ..\..\dataset_propio (o --dataset).
+  - Para todo esto hay que subir el firmware 11_signbridge.ino de esta version (comandos h, r, m).
+
+
+PLACA + PC (25 nov)
+  - Con la app abierta y modelo\signbridge_pc.onnx disponible (pip install onnxruntime pillow numpy), reconoce el PC
+    (MobileNetV2 preentrenado) con el video HD de la placa, y le manda a la placa lo que reconoce ~10 veces/s:
+    la OLED muestra lo mismo que la pagina (letra, palabra, votos "PC A 4/5", ultimas palabras).
+  - Mientras el PC manda, la placa no usa su propio modelo. Si cierras la app, a los 3 s vuelve a reconocer sola.
+  - Enter / borrar / Esc / P y el boton BOOT (corto = registrar, largo = borrar letra) mandan sobre la palabra del PC.
+  - Solo la placa:  python app_dictado.py --reconoce placa
+  - Votacion del PC (por defecto): --ventana 8 --votos 5 --conf 0.55  (~0,5 s de sena estable a ~10 cuadros/s).
+    Si acepta letras de mas al pasar de una sena a otra: --votos 6 (o 7). Si le cuesta aceptar: --votos 4 --conf 0.5
+  - Para repetir la misma letra (LL, RR) baja la mano un momento entre las dos.
